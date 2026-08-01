@@ -47,15 +47,15 @@ git fetch --all --tags
 git log --graph --oneline --decorate --all
 ```
 
-Story Aのサービスについて、restack前後の差分を比較します。
+Story Aのサービスについて、restack前後のコミット列を比較します。
 
 ```bash
-git diff \
-  snapshot/before-restack-story-a-service \
-  feature/DEMO-101_story-a-service
+git range-diff \
+  snapshot/common-api-v1..snapshot/before-restack-story-a-service \
+  feature/DEMO-100_common-api..feature/DEMO-101_story-a-service
 ```
 
-コミットSHAは変わっていますが、Story Aのサービスが追加した内容は同じです。
+出力の中央に`=`が表示されれば、コミットSHAは変わっていてもStory Aが追加したパッチは同一です。
 詳しい操作は[restack実例](docs/restack-walkthrough.md)を参照してください。
 
 ## 普通のPRとの違い
