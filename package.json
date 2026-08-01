@@ -1,0 +1,16 @@
+{
+  "name": "stacked-pr-restack-example",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "render:images": "node tools/render-images.cjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
