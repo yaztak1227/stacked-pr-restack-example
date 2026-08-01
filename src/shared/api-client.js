@@ -4,8 +4,18 @@ export function createApiClient(transport) {
   }
 
   return {
-    async get(path) {
-      return transport(path);
+    async getData(path) {
+      const response = await transport(path);
+
+      if (!response || response.ok !== true) {
+        throw new Error(`API request failed: ${path}`);
+      }
+
+      if (!Object.hasOwn(response, 'data')) {
+        throw new Error(`API response has no data: ${path}`);
+      }
+
+      return response.data;
     },
   };
 }
