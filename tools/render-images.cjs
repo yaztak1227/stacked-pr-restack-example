@@ -1,8 +1,7 @@
-const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
 
-const OUT = '/Users/takumi/codex/stacked-pr-story-patterns/docs/images';
+const OUT = path.resolve(__dirname, '..', 'docs', 'images');
 const W = 1920;
 const H = 1080;
 
@@ -25,9 +24,6 @@ const C = {
   violetSoft: '#E6E2F2',
   white: '#FFFFFF',
 };
-
-const monoFont = fs.readFileSync('/Users/takumi/.codex/skills/canvas-design/canvas-fonts/JetBrainsMono-Regular.ttf').toString('base64');
-const monoBoldFont = fs.readFileSync('/Users/takumi/.codex/skills/canvas-design/canvas-fonts/JetBrainsMono-Bold.ttf').toString('base64');
 
 function esc(value) {
   return String(value)
@@ -102,10 +98,8 @@ function baseSvg(index, titleValue, subtitle, mode, accent) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <defs>
     <style>
-      @font-face { font-family: 'JetBrains Mono'; src: url(data:font/ttf;base64,${monoFont}) format('truetype'); }
-      @font-face { font-family: 'JetBrains Mono'; src: url(data:font/ttf;base64,${monoBoldFont}) format('truetype'); font-weight: 700; }
-      .ui { font-family: 'Hiragino Sans', 'YuGothic', sans-serif; }
-      .mono { font-family: 'JetBrains Mono', monospace; }
+      .ui { font-family: 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif; }
+      .mono { font-family: 'Menlo', 'DejaVu Sans Mono', monospace; }
     </style>
     <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
       <path d="M 0 1 L 11 6 L 0 11 z" fill="${C.ink}"/>
@@ -270,6 +264,115 @@ function patternE() {
   return s + closeSvg();
 }
 
+function patternF() {
+  let s = baseSvg('06', 'PATTERN F / Refactorを先行', '挙動を変えない整理と新機能を別PRに分離する', 'SEPARATE CONCERNS', C.teal);
+  const main = node(90, 385, 220, 'MAIN', 'main', 'main');
+  const develop = node(370, 385, 250, 'DEVELOP', 'develop', 'develop');
+  const refactor = node(715, 385, 300, 'REFACTOR', '...-210_refactor', 'violet', '1');
+  const feature = node(1110, 385, 300, 'FEATURE', '...-211_feature', 'work', '2');
+  const ui = node(1505, 385, 260, 'UI', '...-211_ui', 'coral', '3');
+  s += main.svg + develop.svg + refactor.svg + feature.svg + ui.svg;
+  s += arrowBetween(develop, main, 'RELEASE', 0, C.green);
+  s += arrowBetween(refactor, develop, 'PR 1', 0, C.violet);
+  s += arrowBetween(feature, refactor, 'PR 2', 0, C.teal);
+  s += arrowBetween(ui, feature, 'PR 3', 0, C.coral);
+  s += card(90, 650, 520, '01', 'Behavior Preserving', 'テストで挙動不変を確認', C.violet);
+  s += card(650, 650, 520, '02', 'Feature Diff', '新機能だけをレビュー', C.teal);
+  s += card(1210, 650, 555, '03', 'UI Integration', '依存順にマージ', C.coral);
+  s += `${rect(90, 828, 1675, 82, C.violetSoft, C.violet, 2, 20)}${text(928, 880, '利点：レビュー分離　代償：Refactor変更で上位すべてをRESTACK', 24, 700, C.ink, 'middle')}`;
+  return s + closeSvg();
+}
+
+function patternG() {
+  let s = baseSvg('07', 'PATTERN G / DBのExpand–Contract', '段階的な互換性をPRとリリースの両方で管理する', 'MULTI RELEASE', C.amber);
+  const develop = node(70, 385, 220, 'DEVELOP', 'develop', 'develop');
+  const schema = node(345, 385, 250, 'EXPAND', 'add nullable column', 'story', '1');
+  const dual = node(650, 385, 250, 'DUAL WRITE', 'write old + new', 'work', '2');
+  const backfill = node(955, 385, 250, 'BACKFILL', 'migrate existing data', 'violet', '3');
+  const switchRead = node(1260, 385, 250, 'SWITCH READ', 'read new column', 'work', '4');
+  const cleanup = node(1565, 385, 250, 'CONTRACT', 'remove old column', 'coral', '5');
+  s += develop.svg + schema.svg + dual.svg + backfill.svg + switchRead.svg + cleanup.svg;
+  s += arrowBetween(schema, develop, 'PR 1', 0, C.amber);
+  s += arrowBetween(dual, schema, 'PR 2', 0, C.teal);
+  s += arrowBetween(backfill, dual, 'PR 3', 0, C.violet);
+  s += arrowBetween(switchRead, backfill, 'PR 4', 0, C.teal);
+  s += arrowBetween(cleanup, switchRead, 'PR 5', 0, C.coral);
+  s += card(70, 650, 520, 'R1', 'Expand + Dual Write', '後方互換のまま先行リリース', C.amber);
+  s += card(650, 650, 520, 'R2', 'Backfill + Switch', '監視後に読み取り先を変更', C.violet);
+  s += card(1230, 650, 585, 'R3', 'Contract', '利用確認後に旧構造を削除', C.coral);
+  s += `${rect(70, 828, 1745, 82, C.coralSoft, C.coral, 2, 20)}${text(943, 880, '注意：PRのマージ順だけではDB移行の安全性を保証できない。', 25, 700, C.ink, 'middle')}`;
+  return s + closeSvg();
+}
+
+function patternH() {
+  let s = baseSvg('08', 'PATTERN H / 複数チームのAPI契約', '契約PRを共通baseにしてProducerとConsumerを並行開発する', 'CROSS TEAM', C.green);
+  const develop = node(100, 420, 260, 'DEVELOP', 'develop', 'develop');
+  const contract = node(515, 420, 320, 'API CONTRACT', '...-300_contract', 'story', '1');
+  const provider = node(1110, 285, 330, 'PROVIDER', 'team-server / PR 2', 'work', '2');
+  const consumer = node(1110, 585, 330, 'CONSUMER', 'team-client / PR 3', 'coral', '3');
+  s += develop.svg + contract.svg + provider.svg + consumer.svg;
+  s += arrowBetween(contract, develop, 'PR 1', 0, C.amber);
+  const tx = contract.x + contract.w + 18;
+  const ty = contract.y + contract.h / 2;
+  for (const [n, label, color] of [[provider, 'PR 2', C.teal], [consumer, 'PR 3', C.coral]]) {
+    const sx = n.x - 16;
+    const sy = n.y + n.h / 2;
+    s += pathLine(`M ${sx} ${sy} H 980 Q 930 ${sy} 930 ${sy > ty ? sy - 35 : sy + 35} V ${ty} H ${tx}`, color, 4, false, true);
+    s += pill(985, sy - 19, label, color, C.white, 92);
+  }
+  s += `${rect(1510, 285, 270, 426, C.greenSoft, C.green, 2, 22)}${text(1545, 340, 'OWNERSHIP', 16, 700, C.green, 'start', 'mono', 1.2)}${multiline(1545, 405, ['CONTRACT', 'OWNER', 'REQUIRED'], 28, 700, C.ink, 1.5)}${text(1545, 650, '合意待ちが律速', 19, 700, C.green)}`;
+  s += card(100, 750, 520, '01', 'Contract First', '型と互換性を先に合意', C.amber);
+  s += card(660, 750, 780, '02 + 03', 'Parallel Implementation', '契約確定後は両チームで並行', C.teal);
+  return s + closeSvg();
+}
+
+function patternI() {
+  let s = baseSvg('09', 'PATTERN I / Hotfixの割り込み', 'mainの緊急修正をdevelopへ同期し、開いているStackを積み直す', 'BASE MOVED', C.coral);
+  const main = node(100, 430, 230, 'MAIN', 'main', 'main');
+  const develop = node(455, 430, 260, 'DEVELOP', 'develop', 'develop');
+  const core = node(840, 430, 270, 'CORE', '...-401_core', 'work', '1');
+  const api = node(1235, 430, 250, 'API', '...-401_api', 'work', '2');
+  const ui = node(1610, 430, 220, 'UI', '...-401_ui', 'coral', '3');
+  const hotfix = node(100, 260, 230, 'HOTFIX', 'hotfix/incident', 'coral', '!');
+  s += main.svg + develop.svg + core.svg + api.svg + ui.svg + hotfix.svg;
+  s += pathLine(`M ${hotfix.x + hotfix.w / 2} ${hotfix.y + hotfix.h + 8} V ${main.y - 16}`, C.coral, 5, false, true);
+  s += pill(215, 384, 'MERGE', C.coral, C.white, 96);
+  s += line(main.x + main.w + 18, main.y + main.h / 2, develop.x - 18, develop.y + develop.h / 2, C.coral, 4, true, true);
+  s += pill(342, 395, 'SYNC', C.coral, C.white, 92);
+  s += arrowBetween(core, develop, 'RESTACK 1', 0, C.teal);
+  s += arrowBetween(api, core, 'RESTACK 2', 0, C.teal);
+  s += arrowBetween(ui, api, 'RESTACK 3', 0, C.coral);
+  s += card(100, 690, 520, '01', 'Hotfix → main', '緊急修正を先に確定', C.coral);
+  s += card(660, 690, 520, '02', 'main → develop', '統合先へ同期', C.green);
+  s += card(1220, 690, 610, '03', 'Root → Tip', '下位から上位へrestack', C.teal);
+  s += `${rect(100, 848, 1730, 62, C.coralSoft, C.coral, 2, 20)}${text(965, 889, '1回のHotfixが、開いているPR数だけCIと再確認を発生させる。', 23, 700, C.ink, 'middle')}`;
+  return s + closeSvg();
+}
+
+function patternJ() {
+  let s = baseSvg('10', 'PATTERN J / 長すぎるStack', 'PR数が増えるほどrestackの波及と待ち時間が増える', 'AVOID > 5', C.coral);
+  const develop = node(70, 385, 220, 'DEVELOP', 'develop', 'develop');
+  const p1 = node(335, 385, 210, 'PR 1', 'foundation', 'work', '1');
+  const p2 = node(590, 385, 210, 'PR 2', 'domain', 'work', '2');
+  const p3 = node(845, 385, 210, 'PR 3', 'api', 'work', '3');
+  const p4 = node(1100, 385, 210, 'PR 4', 'worker', 'violet', '4');
+  const p5 = node(1355, 385, 210, 'PR 5', 'ui', 'coral', '5');
+  const p6 = node(1610, 385, 210, 'PR 6', 'e2e', 'coral', '6');
+  const nodes = [develop, p1, p2, p3, p4, p5, p6];
+  s += nodes.map((n) => n.svg).join('');
+  s += arrowBetween(p1, develop, '1', 0, C.teal);
+  s += arrowBetween(p2, p1, '2', 0, C.teal);
+  s += arrowBetween(p3, p2, '3', 0, C.teal);
+  s += arrowBetween(p4, p3, '4', 0, C.violet);
+  s += arrowBetween(p5, p4, '5', 0, C.coral);
+  s += arrowBetween(p6, p5, '6', 0, C.coral);
+  s += card(70, 650, 520, '01', 'Review Drift', '下位変更で上位承認が陳腐化', C.amber);
+  s += card(630, 650, 520, '02', 'CI Amplification', 'restackごとに全段を再実行', C.violet);
+  s += card(1190, 650, 630, '03', 'Merge Serialization', '最下位の停滞が全体を止める', C.coral);
+  s += `${rect(70, 828, 1750, 82, C.ink, 'none', 0, 20)}${text(945, 880, '推奨：3PR前後で独立してマージできる境界を探す。', 25, 700, C.white, 'middle')}`;
+  return s + closeSvg();
+}
+
 const plates = [
   ['00-stacked-pr-mechanism.png', mechanism()],
   ['01-pattern-a-story-linear.png', patternA()],
@@ -277,6 +380,11 @@ const plates = [
   ['03-pattern-c-develop-linear.png', patternC()],
   ['04-pattern-d-develop-parallel.png', patternD()],
   ['05-pattern-e-hybrid.png', patternE()],
+  ['06-pattern-f-refactor-first.png', patternF()],
+  ['07-pattern-g-expand-contract.png', patternG()],
+  ['08-pattern-h-cross-team-contract.png', patternH()],
+  ['09-pattern-i-hotfix-interruption.png', patternI()],
+  ['10-pattern-j-long-stack.png', patternJ()],
 ];
 
 Promise.all(plates.map(async ([filename, svg]) => {

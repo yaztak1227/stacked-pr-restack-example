@@ -64,6 +64,7 @@ git range-diff \
 Stacked PRでは、未マージの変更へ依存するPRが、その変更を持つfeatureブランチをbaseにします。
 
 詳しい比較は[普通のPRとStacked PR](docs/ordinary-vs-stacked.md)にまとめています。
+導入可否は[採用判断ガイド](docs/adoption-guide.md)で、追加パターンとデメリットを確認できます。
 
 ## サンプルコード
 
@@ -88,6 +89,11 @@ npm test
 - [パターンC：developへ直列投入](docs/images/03-pattern-c-develop-linear.png)
 - [パターンD：developへ並列投入](docs/images/04-pattern-d-develop-parallel.png)
 - [パターンE：直列と並列の混成](docs/images/05-pattern-e-hybrid.png)
+- [パターンF：Refactorを先行](docs/images/06-pattern-f-refactor-first.png)
+- [パターンG：DBのExpand–Contract](docs/images/07-pattern-g-expand-contract.png)
+- [パターンH：複数チームのAPI契約](docs/images/08-pattern-h-cross-team-contract.png)
+- [パターンI：Hotfixの割り込み](docs/images/09-pattern-i-hotfix-interruption.png)
+- [パターンJ：長すぎるStack](docs/images/10-pattern-j-long-stack.png)
 
 運用全体は[Stacked Pull Requestを使った複数人開発フロー](docs/stacked-pull-request-development-flow.md)にまとめています。
 
