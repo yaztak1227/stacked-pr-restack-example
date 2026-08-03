@@ -91,6 +91,8 @@ npm test
 
 運用全体は[Stacked Pull Requestを使った複数人開発フロー](docs/stacked-pull-request-development-flow.md)にまとめています。
 
+複数の3層サービスへ同じStoryの変更が広がる場合は、[複数サービスにまたがるStory変更のリスク最小化ガイド](docs/multi-service-story-risk-guide.md)を参照してください。
+
 ## ブランチを壊さずに試す方法
 
 公開ブランチへ直接force pushせず、ローカルの練習ブランチを作ります。

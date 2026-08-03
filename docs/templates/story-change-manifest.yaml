@@ -1,0 +1,93 @@
+# Storyをまたぐ依存、テスト、リリース判断を一か所で追跡するための例です。
+story:
+  key: PROJ-123
+  title: "注文確定後に請求と通知を連携する"
+  coordinator: "@story-coordinator"
+  status: planning # planning | implementing | integrating | releasing | observing | done
+
+shared_contract:
+  owner: "@contract-owner"
+  repository: "contract-repository"
+  type: api # api | event | library | database
+  current_version: "2.2.0"
+  target_version: "2.3.0"
+  compatibility: additive # additive | versioned | breaking
+  pull_request: null
+  artifact: "2.3.0-rc.1"
+  old_contract_removal_story: null
+
+services:
+  - name: orders
+    repository: "orders-repository"
+    owner: "@orders-owner"
+    provider_or_consumer: provider
+    stack:
+      - layer: data
+        branch: "feature/PROJ-123_orders-data"
+        base: "feature/PROJ-123_shared-contract"
+        pull_request: null
+        status: planned
+      - layer: application
+        branch: "feature/PROJ-123_orders-application"
+        base: "feature/PROJ-123_orders-data"
+        pull_request: null
+        status: planned
+      - layer: presentation
+        branch: "feature/PROJ-123_orders-presentation"
+        base: "feature/PROJ-123_orders-application"
+        pull_request: null
+        status: planned
+
+  - name: billing
+    repository: "billing-repository"
+    owner: "@billing-owner"
+    provider_or_consumer: consumer
+    stack:
+      - layer: application
+        branch: "feature/PROJ-123_billing-application"
+        base: "feature/PROJ-123_shared-contract"
+        pull_request: null
+        status: planned
+
+integration:
+  environment: "story-proj-123"
+  contract_tests:
+    - "orders-provider / billing-consumer"
+  end_to_end_scenarios:
+    - "注文確定から請求作成まで成功する"
+    - "請求失敗時に注文状態が一貫する"
+  mixed_version_tested: false
+
+feature_flag:
+  name: "proj_123_billing_flow"
+  owner: "@release-coordinator"
+  default: "off"
+  rollout: "internal -> 5% -> 25% -> 100%"
+
+deployment:
+  waves:
+    - order: 1
+      targets: ["shared-contract", "orders-provider"]
+      condition: "旧新形式を両方処理できる"
+    - order: 2
+      targets: ["billing-consumer"]
+      condition: "契約テストとE2Eが成功する"
+    - order: 3
+      targets: ["feature-flag"]
+      condition: "エラー率と処理遅延が基準内である"
+
+rollback:
+  stop_conditions:
+    - "対象APIの5xx率が5分間に1%を超える"
+    - "請求作成の失敗率が通常値の2倍を超える"
+  first_action: "feature flagをoffにする"
+  application_order: ["billing-consumer", "orders-provider"]
+  database_strategy: "schemaは維持し、アプリを戻してforward fixする"
+  old_version_compatible_until: null
+
+completion:
+  contract_tests_passed: false
+  story_e2e_passed: false
+  observability_ready: false
+  rollback_drill_completed: false
+  cleanup_tracked: false

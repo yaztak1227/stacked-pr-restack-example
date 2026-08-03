@@ -1,8 +1,7 @@
-const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
 
-const OUT = '/Users/takumi/codex/stacked-pr-story-patterns/docs/images';
+const OUT = path.resolve(__dirname, '..', 'docs', 'images');
 const W = 1920;
 const H = 1080;
 
@@ -25,9 +24,6 @@ const C = {
   violetSoft: '#E6E2F2',
   white: '#FFFFFF',
 };
-
-const monoFont = fs.readFileSync('/Users/takumi/.codex/skills/canvas-design/canvas-fonts/JetBrainsMono-Regular.ttf').toString('base64');
-const monoBoldFont = fs.readFileSync('/Users/takumi/.codex/skills/canvas-design/canvas-fonts/JetBrainsMono-Bold.ttf').toString('base64');
 
 function esc(value) {
   return String(value)
@@ -102,10 +98,8 @@ function baseSvg(index, titleValue, subtitle, mode, accent) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <defs>
     <style>
-      @font-face { font-family: 'JetBrains Mono'; src: url(data:font/ttf;base64,${monoFont}) format('truetype'); }
-      @font-face { font-family: 'JetBrains Mono'; src: url(data:font/ttf;base64,${monoBoldFont}) format('truetype'); font-weight: 700; }
-      .ui { font-family: 'Hiragino Sans', 'YuGothic', sans-serif; }
-      .mono { font-family: 'JetBrains Mono', monospace; }
+      .ui { font-family: 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif; }
+      .mono { font-family: 'Menlo', 'DejaVu Sans Mono', monospace; }
     </style>
     <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
       <path d="M 0 1 L 11 6 L 0 11 z" fill="${C.ink}"/>
